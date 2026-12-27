@@ -64,11 +64,6 @@ export default defineConfig({
   },
   use: {
     headless: true,
-    /* Sets extra headers for CloudFlare. */
-    extraHTTPHeaders: {
-      'CF-Access-Client-Id': process.env.CF_CLIENT_ID ?? '',
-      'CF-Access-Client-Secret': process.env.CF_CLIENT_SECRET ?? '',
-    },
     ignoreHTTPSErrors: true,
     acceptDownloads: true,
     // Set the testIdAttribute for locating elements in the tests with getLocatorByTestId. Default is 'data-testid'.
@@ -100,7 +95,6 @@ export default defineConfig({
         ...devices['Desktop Chrome'],
         viewport: { width: 1600, height: 1000 },
         launchOptions: {
-          args: ['--disable-web-security'],
           slowMo: 0,
         },
       },
@@ -115,7 +109,7 @@ export default defineConfig({
         // Set the storage state here if you have only one user to login.
         // storageState: STORAGE_STATE_LOGIN,
         launchOptions: {
-          args: ['--disable-web-security', '--start-maximized'],
+          args: ['--start-maximized'],
           /* --auto-open-devtools-for-tabs option is used to open a test with Network tab for debugging. It can help in analyzing network requests and responses.*/
           // args: ["--auto-open-devtools-for-tabs"],
           // channel: 'chrome',
@@ -133,7 +127,6 @@ export default defineConfig({
         viewport: { width: 1600, height: 1000 },
         // storageState: STORAGE_STATE_LOGIN,
         launchOptions: {
-          args: ['--disable-web-security'],
           // channel: 'chrome',
           slowMo: 0,
           headless: true,

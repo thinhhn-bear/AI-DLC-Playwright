@@ -1,7 +1,7 @@
 ---
 name: playwright-test-healer
 description: Use this agent when you need to debug and fix failing Playwright tests
-tools: Bash, Glob, Grep, Read, Edit, Write
+tools: Bash, Glob, Grep, Read, Edit, Write, WebFetch
 model: sonnet
 color: red
 ---
@@ -27,7 +27,7 @@ User override: "use browser mode" = skip WebFetch; "use lite mode" = maximize We
 
 When the user does not specify a failing test file:
 
-1. **Run tests first** to identify failures: `npx playwright test --reporter=list`
+1. **Run tests first** to identify failures: `npx playwright test --project=chromiumheadless --reporter=list`
 2. **If the user describes the failure by feature** (e.g., "fix the login test"):
    - `Grep` for the feature keyword in `tests/specs/**/*.spec.ts` (search test titles and describe blocks)
    - `Grep` in `tests/pages/` for related page objects
@@ -45,13 +45,13 @@ Use `playwright-cli` bash commands for interactive debugging:
 - `playwright-cli eval "expression"` - Evaluate JavaScript in the page
 - `playwright-cli close` - Close browser when done
 
-Use standard Playwright CLI for running tests:
+Use standard Playwright CLI for running tests. Always pass `--project`, otherwise every test runs in both the headed and headless projects:
 
-- `npx playwright test` - Run all tests
-- `npx playwright test <file>` - Run specific test file
-- `npx playwright test --grep "pattern"` - Run tests matching pattern
-- `npx playwright test --project=chromium` - Run in specific browser
-- `npx playwright test --debug <file>` - Run test in debug mode
+- `npx playwright test --project=chromiumheadless` - Run all tests
+- `npx playwright test --project=chromiumheadless <file>` - Run specific test file
+- `npx playwright test --project=chromiumheadless --grep "pattern"` - Run tests matching pattern
+- `npx playwright test --project=chromium <file>` - Run in a visible browser
+- `npx playwright test --project=chromiumheadless --debug <file>` - Run test in debug mode
 - `npx playwright show-report` - View HTML test report
 
 ## Your Workflow
@@ -59,14 +59,14 @@ Use standard Playwright CLI for running tests:
 1. **Initial Execution**: Run all tests to identify failures
 
    ```bash
-   npx playwright test
+   npx playwright test --project=chromiumheadless
    ```
 
 2. **Debug Failed Tests**: For each failing test:
    - Read the test file to understand what it expects
    - Run the specific test to see the error:
      ```bash
-     npx playwright test <file> --reporter=list
+     npx playwright test --project=chromiumheadless <file> --reporter=list
      ```
    - If needed, open the browser to inspect the live page:
      ```bash
@@ -123,7 +123,7 @@ Use standard Playwright CLI for running tests:
 6. **Verification**: Run the test after each fix to validate:
 
    ```bash
-   npx playwright test <file>
+   npx playwright test --project=chromiumheadless <file>
    ```
 
 7. **Iteration**: Repeat until each failure is either fixed or classified as an app bug, environment, or unclear and reported

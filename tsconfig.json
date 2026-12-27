@@ -9,7 +9,7 @@
     "moduleResolution": "node", // Uses Node.js logic for traversing the directory tree to find the modules
     "resolveJsonModule": true, // Allows importing JSON files and accessing the data through 'import'
     "paths": {
-      "@pages/*": ["tests/pages/*", "examples/sauce-demo-tests-using-functions/pages/*"],
+      "@pages/*": ["tests/pages/*"],
       "@testdata/*": ["tests/testdata/*"],
       "@fixturesetup": ["tests/fixtures/testFixtures"],
       "@pagesetup": ["test-setup/page-setup"],
@@ -44,6 +44,6 @@
     // Completeness
     "skipLibCheck": true // Skips the type checking of '.d.ts' files for faster compilation times
   },
-  "include": ["test-setup/**/*.ts", "tests/**/*.ts", "playwright.config.ts", ".eslintrc.js", "examples/**/*.ts"],
+  "include": ["test-setup/**/*.ts", "tests/**/*.ts", "playwright.config.ts"],
   "exclude": ["node_modules"] // Node_modules are excluded by default, but explicitly specified here for further exclusions as needed in your project
 }

@@ -203,18 +203,45 @@ HTTP requests via Playwright's API context.
 
 ## Example Test
 
-```typescript
-import { test } from '@playwright/test';
-import { setPage, gotoURL, click, fill, expectElementToBeVisible, expectPageToHaveURL } from 'vasu-playwright-utils';
+Locators and assertions live in a page object, registered as a fixture in `tests/fixtures/testFixtures.ts`:
 
-test('login flow', async ({ page }) => {
-  setPage(page);
-  await gotoURL('https://example.com/login');
-  await fill('#username', 'testuser');
-  await fill('#password', 'password123');
-  await clickAndNavigate('#login-button');
-  await expectPageToHaveURL(/dashboard/);
-  await expectElementToBeVisible('.welcome-message');
+```typescript
+import { clickAndNavigate, fill, gotoURL } from 'vasu-playwright-utils';
+import { expectElementToBeVisible, expectPageToHaveURL } from 'vasu-playwright-utils';
+import { getLocatorByLabel, getLocatorByRole } from 'vasu-playwright-utils';
+
+export class LoginPage {
+  private readonly userName = () => getLocatorByLabel('Username');
+  private readonly password = () => getLocatorByLabel('Password');
+  private readonly loginButton = () => getLocatorByRole('button', { name: 'Login' });
+  private readonly dashboardHeading = () => getLocatorByRole('heading', { name: 'Dashboard' });
+
+  public async navigateToLoginPage(): Promise<void> {
+    await gotoURL('/login');
+  }
+
+  public async login(userName: string, password: string): Promise<void> {
+    await fill(this.userName(), userName);
+    await fill(this.password(), password);
+    await clickAndNavigate(this.loginButton());
+  }
+
+  public async verifyUserIsLoggedIn(): Promise<void> {
+    await expectPageToHaveURL(/dashboard/);
+    await expectElementToBeVisible(this.dashboardHeading(), 'Dashboard should be displayed');
+  }
+}
+```
+
+The spec imports `test` from `@fixturesetup`, which calls `setPage(page)`:
+
+```typescript
+import { test } from '@fixturesetup';
+
+test('login flow', async ({ loginPage }) => {
+  await loginPage.navigateToLoginPage();
+  await loginPage.login('testuser', 'password123');
+  await loginPage.verifyUserIsLoggedIn();
 });
 ```
 

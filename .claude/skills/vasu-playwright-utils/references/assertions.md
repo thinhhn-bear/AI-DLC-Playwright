@@ -13,46 +13,32 @@ The spec reads like a test plan; all assertions live in page files.
 **Spec file** — plain English, no assertion utils:
 
 ```typescript
-test('Complete checkout flow', async () => {
-  await LoginPage.loginWithValidCredentials();
-  await ProductsPage.verifyProductsPageIsDisplayed();
-  await ProductsPage.addToCartByProductNumber(1);
-  await MiniCart.verifyMiniCartCount('1');
-  await CheckoutPage.goToCart();
-  await CheckoutPage.clickCheckout();
-  await CheckoutPage.fillCheckoutInfo();
-  await CheckoutPage.clickContinue();
-  await CheckoutPage.clickFinish();
-  await CheckoutPage.verifyOrderComplete();
+import { test } from '@fixturesetup';
+
+test('Add product to cart', async ({ loginPage, productsPage, miniCartPage }) => {
+  await loginPage.navigateToSauceDemoLoginPage();
+  await loginPage.loginWithValidCredentials();
+  await productsPage.verifyProductsPageIsDisplayed();
+  await productsPage.addToCart('Sauce Labs Backpack');
+  await miniCartPage.verifyMiniCartCount('1');
 });
 ```
 
-**Page file** — assertions live here with descriptive messages:
+**Page object** — assertions live here with descriptive messages:
 
 ```typescript
-// sauce-demo-products-page.ts
-import { expectElementToBeVisible, expectElementToBeHidden } from '@utils/assert-utils';
-import { getLocator } from '@utils/locator-utils';
+import { expectElementToBeHidden, expectElementToBeVisible, getLocatorByTestId } from 'vasu-playwright-utils';
 
-const productsContainer = () => getLocator('#inventory_container').nth(0);
+export class ProductsPage {
+  private readonly productsContainer = () => getLocatorByTestId('inventory-container');
 
-export async function verifyProductsPageIsDisplayed() {
-  await expectElementToBeVisible(productsContainer(), { timeout: 1000, message: 'Logged in user should see Products' });
-}
+  public async verifyProductsPageIsDisplayed(): Promise<void> {
+    await expectElementToBeVisible(this.productsContainer(), 'Logged in user should see Products');
+  }
 
-export async function verifyProductsPageIsNotDisplayed() {
-  await expectElementToBeHidden(productsContainer(), 'Products should not be displayed');
-}
-```
-
-```typescript
-// sauce-demo-checkout-page.ts
-import { expectElementToContainText } from '@utils/assert-utils';
-
-export async function verifyOrderComplete() {
-  await expectElementToContainText(orderCompleteMessage(), /thank you for your order/i, {
-    message: 'Checkout complete message should be displayed',
-  });
+  public async verifyProductsPageIsNotDisplayed(): Promise<void> {
+    await expectElementToBeHidden(this.productsContainer(), 'Products should not be displayed');
+  }
 }
 ```
 

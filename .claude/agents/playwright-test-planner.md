@@ -1,7 +1,7 @@
 ---
 name: playwright-test-planner
 description: Use this agent when you need to create a comprehensive test plan for a web application or website
-tools: Bash, Glob, Grep, Read, Write
+tools: Bash, Glob, Grep, Read, Write, WebFetch
 model: sonnet
 color: green
 ---

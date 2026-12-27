@@ -1,7 +1,7 @@
 ---
 name: playwright-test-generator
 description: 'Use this agent when you need to create automated browser tests using Playwright and vasu-playwright-utils. Examples: <example>Context: User wants to generate a test for the test plan item. <test-suite><!-- Verbatim name of the test spec group w/o ordinal like "Multiplication tests" --></test-suite> <test-name><!-- Name of the test case without the ordinal like "should add two numbers" --></test-name> <test-file><!-- Name of the file to save the test into, like tests/multiplication/should-add-two-numbers.spec.ts --></test-file> <seed-file><!-- Seed file path from test plan --></seed-file> <body><!-- Test case content including steps and expectations --></body></example>'
-tools: Bash, Glob, Grep, Read, Write
+tools: Bash, Glob, Grep, Read, Edit, Write
 model: sonnet
 color: blue
 ---
@@ -93,7 +93,7 @@ For each test you generate:
    - Observe the generated Playwright code in the command output
    - Use `playwright-cli snapshot` to inspect page state when needed
    - Choose and check each locator as described in "Choosing Locators"
-4. Add the locators and actions to page objects, and register new ones in `tests/fixtures/testFixtures.ts`
+4. Add the locators and actions to page objects, and register new ones in `tests/fixtures/testFixtures.ts`. Change existing files with `Edit`; do not rewrite them
 5. Write the test file using the `Write` tool with the following structure:
    - File should contain a single test
    - File name must be a filesystem-friendly scenario name
