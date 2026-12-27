@@ -1,5 +1,5 @@
 ---
-description: Use vasu-playwright-utils for Playwright tests. Follow locator strategy (data-testid, role, label). Use with playwright-cli to verify flows.
+description: Use vasu-playwright-utils for Playwright tests. Follow the Locator Strategy in CLAUDE.md (role/label by default, test ID for dynamic or custom elements). Use with playwright-cli to verify flows.
 globs: ["**/*.spec.ts", "**/*.test.ts", "tests/**"]
 ---
 

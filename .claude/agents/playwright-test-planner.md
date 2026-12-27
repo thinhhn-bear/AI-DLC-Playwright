@@ -82,7 +82,10 @@ You will:
 - Include negative testing scenarios
 - Ensure scenarios are independent and can be run in any order
 - Reference `vasu-playwright-utils` functions in step descriptions so tests can be directly implemented
-- Follow the locator strategy priority in `references/locators.md` when noting selectors (prefer data-testid, role, label over CSS/XPath)
+- Follow the Locator Strategy in `CLAUDE.md` when noting selectors (details in `.claude/skills/vasu-playwright-utils/references/locators.md`): role/label for clear, stable names; test ID for dynamic, translated, or custom elements; stable CSS, then XPath, only when neither works
+- Note only selectors seen on the real page; never guess them
+- List elements that have no good locator under a "Testability gaps" heading, with the `aria-label` or `data-testid` to add
+- Take expected outcomes from the requirements. If you only observed a behavior in the app, mark it "observed, needs confirmation"
 
 **Output Format**: Save the complete test plan as a markdown file with clear headings, numbered steps, and
 professional formatting suitable for sharing with development and QA teams.

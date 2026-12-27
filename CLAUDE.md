@@ -99,12 +99,22 @@ When creating new page objects, add them as fixtures in `tests/fixtures/testFixt
 
 ### Locator Strategy
 
-Follow the priority order in `.claude/skills/vasu-playwright-utils/references/locators.md`:
+Choose by situation. This section is the source of truth and overrides any conflicting locator guidance in skills, agents, or Cursor rules:
 
-1. `data-testid` attributes (best) -> `getLocatorByTestId()`
-2. Other `data-*` / `id` / `name` attributes -> CSS selectors
-3. Playwright built-in locators -> `getLocatorByRole()`, `getLocatorByLabel()`, `getLocatorByPlaceholder()`, `getLocatorByText()`
-4. XPath/CSS with unique attributes (last resort)
+1. **Clear, stable accessible name** -> `getLocatorByRole()` with `name`, or `getLocatorByLabel()` for form fields (`getLocatorByPlaceholder()` if there is no label)
+2. **Dynamic content, multi-language UI, or custom component** -> `getLocatorByTestId()`
+3. **HTML cannot be changed and neither of the above works** -> CSS with a stable `id`, `name`, `data-*` or `aria-*` attribute
+4. **Nothing else works** -> XPath on stable attributes, with a comment explaining why
+
+Rules for every locator:
+
+- Take it from the real page; never guess it.
+- It must match exactly one element, and still match after a reload. Narrow with `.filter()` or a parent scope, not `.first()` or `.nth()`.
+- Define it in a page object, never in a spec file.
+- Never use auto-generated IDs or classes, or position in the DOM.
+- If no good locator exists, suggest adding an `aria-label` or `data-testid` to the app.
+
+Per-element guidance and examples: `.claude/skills/vasu-playwright-utils/references/locators.md`
 
 ### Action and Assertion Reference
 

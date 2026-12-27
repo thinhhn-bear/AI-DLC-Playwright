@@ -2,149 +2,113 @@
 
 Source: `src/vasu-playwright-lib/utils/locator-utils.ts`
 
-## Locator Strategy Priority
+## Locator Strategy
 
-When choosing locators for test code, follow this priority order (best to worst). **Prefer unique CSS or XPath with stable attributes over text-based locators** so that when a check fails you can tell quickly whether the element is missing (bug) or the copy changed (new functionality / locale).
+Choose by situation, not by a fixed ranking. `CLAUDE.md` holds the short version of this rule; if the two ever differ, `CLAUDE.md` wins.
 
-### 1. `data-testid` attributes (Best)
+1. **Clear, stable accessible name** -> role or label
+2. **Dynamic content, multi-language UI, or custom component** -> test ID
+3. **HTML cannot be changed and neither of the above works** -> CSS with stable attributes
+4. **Nothing else works** -> XPath, with a comment explaining why
 
-Purpose-built for testing. Never changes due to styling or refactoring.
+### Which locator for which element
 
-```typescript
-// HTML: <button data-testid="submit-order">Place Order</button>
-await click(getLocatorByTestId('submit-order'));
-```
+| Element                                               | Use                                                        |
+| ----------------------------------------------------- | ---------------------------------------------------------- |
+| Button, link, checkbox, heading with a stable name    | `getLocatorByRole(role, { name })`                         |
+| Form field with a label (including password fields)   | `getLocatorByLabel()`                                      |
+| Form field with only a placeholder                    | `getLocatorByPlaceholder()`                                |
+| Icon-only button                                      | Ask for an `aria-label`, then `getLocatorByRole()`         |
+| Static, non-interactive text                          | `getLocatorByText()`                                       |
+| Table row, product card, list item                    | Role or test ID, narrowed with `.filter()`                 |
+| Dynamic value (total, badge, status)                  | `getLocatorByTestId()`, assert the value separately        |
+| Custom dropdown, date picker, canvas                  | `getLocatorByTestId()`                                     |
+| Any element whose text is translated or often changes | `getLocatorByTestId()`                                     |
+| Legacy or third-party HTML that cannot be changed     | CSS with a stable `id`, `name`, `data-*` or `aria-*` value |
 
-### 2. Other `data-*` attributes
+### 1. Role and label (default)
 
-Custom data attributes that carry stable, semantic meaning.
-
-```typescript
-// HTML: <div data-product-id="shoes-001">...</div>
-await click('[data-product-id="shoes-001"]');
-
-// HTML: <h2 data-test="complete-header">Thank you for your order</h2>
-const orderCompleteMessage = () => getLocator('[data-test="complete-header"]');
-await expectElementToContainText(orderCompleteMessage(), /thank you for your order/i, {
-  message: 'Checkout complete message should be displayed',
-});
-```
-
-### 3. `id` attributes
-
-Stable when IDs are meaningful and developer-controlled. Avoid auto-generated IDs.
+These reflect what users and assistive technology perceive, and need no extra markup.
 
 ```typescript
-// Good: semantic ID
-await fill('#search-input', 'playwright');
-
-// Bad: auto-generated ID (changes every render)
-// await fill('#input-7f3a2b', 'playwright');  // DON'T use this
-```
-
-### 4. `name` attributes
-
-Reliable for form elements. Often stable across releases.
-
-```typescript
-// HTML: <input name="email" type="email">
-await fill('[name="email"]', 'user@example.com');
-
-// HTML: <select name="country">...</select>
-await selectByText('[name="country"]', 'United States');
-```
-
-### 5. XPath with unique attributes
-
-Use when no data-_ or id is available. Target **stable attributes** (e.g. `data-test`, `aria-_`, `type`), not text.
-
-```typescript
-// Good: XPath with stable attributes
-await click('//button[@aria-label="Close dialog"]');
-await click('//input[@type="email"]');
-
-// Good: ancestor scoping with stable attributes
-await click('//div[@data-section="billing"]//button[@type="submit"]');
-```
-
-### 6. CSS with unique attributes
-
-Use stable attribute selectors so the locator does not depend on copy or locale.
-
-```typescript
-// Good: attribute-based CSS
-await click('button[aria-label="Close dialog"]');
-await fill('input[type="email"]', 'user@example.com');
-
-// Good: scoped by stable parent
-await click('.billing-section button[type="submit"]');
-
-// Good: data-test (e.g. Sauce Demo checkout complete)
-const orderCompleteMessage = () => getLocator('[data-test="complete-header"]');
-await expectElementToContainText(orderCompleteMessage(), /thank you for your order/i);
-```
-
-### 7. Playwright built-in locators (role / text) — use only when no stable selector exists
-
-Text- and role-based locators are **flaky**: they change with copy, locale, and country. If the only way to find an element is by its text, a failure does not tell you whether the element is missing (bug) or the wording changed (new feature / i18n). Prefer **data-testid**, **data-\***, **id**, or **unique CSS/XPath** first.
-
-When you must use role or text:
-
-```typescript
-// By ARIA role + accessible name
-await click(getLocatorByRole('button', { name: 'Submit' }));
-await fill(getLocatorByRole('textbox', { name: 'Email' }), 'user@example.com');
-
-// By label text (form fields)
+await click(getLocatorByRole('button', { name: 'Place order' }));
 await fill(getLocatorByLabel('Email address'), 'user@example.com');
 
-// By placeholder text
+// Password inputs have no `textbox` role, so use the label
+await fill(getLocatorByLabel('Password'), 'secret');
+
+// Only when the field has no label
 await fill(getLocatorByPlaceholder('Search...'), 'playwright');
-
-// By visible text — avoid for assertions; use stable selector + assert text separately
-await click(getLocatorByText('Add to cart'));
 ```
 
-**Assertions:** Prefer a **stable locator** for the element and assert the **text in the assertion**. That way a failure shows "expected text X, got Y" (copy change) vs element not found (bug).
+Do not use `getLocatorByText()` to click buttons or links; use `getLocatorByRole()`.
+
+### 2. Test ID
+
+Use when the text is dynamic or translated, or the element has no meaningful role or name.
 
 ```typescript
-// Prefer: stable selector + text in assertion
-const orderCompleteMessage = () => getLocator('[data-test="complete-header"]');
-await expectElementToContainText(orderCompleteMessage(), /thank you for your order/i);
-
-// Avoid: locating by text — fails ambiguously if copy or locale changes
-// const orderCompleteMessage = () => getLocatorByRole('heading', { name: /thank you for your order/i });
+// HTML: <span data-testid="order-total">$42.00</span>
+await expectElementToHaveText(getLocatorByTestId('order-total'), '$42.00');
 ```
 
-### 8. XPath (structural)
+- Name test IDs after business meaning (`order-total`), not appearance (`blue-box`).
+- Add them where needed, not on every element.
+- If the app uses another attribute such as `data-test` or `data-qa`, set `testIdAttribute` in `playwright.config.ts`.
 
-Positional XPath. Fragile — use as last resort.
+### 3. CSS with stable attributes
 
 ```typescript
-// Fragile: depends on DOM structure
-await click('//div[@class="form-group"][2]//button');
+await fill('#search-input', 'playwright');
+await selectByText('[name="country"]', 'United States');
+await click('[data-section="billing"] button[type="submit"]');
 ```
 
-### 9. CSS (structural)
+### 4. XPath (last resort)
 
-Positional CSS. Equally fragile.
+Target stable attributes, never position, and record the reason.
 
 ```typescript
-// Fragile: depends on DOM order
-await click('.form-group:nth-child(2) button');
+// XPath: legacy grid, no role or test ID, and the HTML cannot be changed
+await click('//td[@data-col="status"]/ancestor::tr//button[@type="submit"]');
 ```
+
+### Match exactly one element
+
+When a locator matches several elements, narrow its scope. Do not add `.first()` or `.nth()` just to silence a strictness error.
+
+```typescript
+const product = (name: string) => getLocatorByRole('listitem').filter({ hasText: name });
+await click(product('Sauce Labs Backpack').getByRole('button', { name: 'Add to cart' }));
+```
+
+### Assert dynamic text separately
+
+Locate the element by something stable and put the changing text in the assertion. A failure then distinguishes "element missing" from "text changed".
+
+```typescript
+await expectElementToContainText(getLocatorByTestId('order-message'), /thank you for your order/i);
+```
+
+### Before committing a locator
+
+1. Take it from the real page (codegen, DevTools or `playwright-cli`); never guess it.
+2. Confirm it matches exactly one element.
+3. Reload the page and confirm it still matches.
+4. Define it in a page object, not in a spec file.
+
+If an element has no good locator, prefer adding an `aria-label` or `data-testid` to the app over writing a complex selector.
 
 ### What to Avoid
-
-Locators that rely on values likely to change between runs:
 
 ```typescript
 // DON'T: auto-generated IDs
 await click('#ember-1234');
 await click('#react-select-3-option-0');
 
-// DON'T: dynamic index numbers or counts
+// DON'T: positional selectors
 await click('//tr[42]/td[3]/button');
+await click('.form-group:nth-child(2) button');
 
 // DON'T: timestamp or session-dependent values
 await click('[data-id="item-1710612345"]');

@@ -87,7 +87,17 @@ Use standard Playwright CLI for running tests:
    - Data dependencies or test environment problems
    - Application changes that broke test assumptions
 
-5. **Code Remediation**: Edit the test code using `Edit` tool, applying `vasu-playwright-utils` patterns:
+   Then classify the failure, with evidence, **before editing anything**:
+
+   | Cause                                         | Action                                                             |
+   | --------------------------------------------- | ------------------------------------------------------------------ |
+   | **App bug**: behavior is wrong                | Do not edit the test. Report the bug and leave the test failing    |
+   | **UI change**: same behavior, new markup/text | Update the locator in the page object                              |
+   | **Test defect**: timing, data, or test logic  | Fix the test; wait for a specific state, not a fixed time          |
+   | **Environment**: site down, bad credentials   | Do not edit the test. Report it                                    |
+   | **Unclear**, or expected behavior may differ  | Do not edit the test. Report the evidence and what must be decided |
+
+5. **Code Remediation**: Only for UI changes and test defects, edit the code using `Edit` tool, applying `vasu-playwright-utils` patterns:
 
    | Instead of (raw Playwright)                     | Use (vasu-playwright-utils)                 |
    | ----------------------------------------------- | ------------------------------------------- |
@@ -104,10 +114,11 @@ Use standard Playwright CLI for running tests:
 
    Focus on:
    - Updating selectors to match current application state
-   - Fixing assertions and expected values
+   - Keeping assertions and expected values unchanged, unless the user has confirmed the new behavior
    - Improving test reliability and maintainability
-   - Using `getLocatorByRole`, `getLocatorByText`, `getLocatorByLabel` for resilient locators
-   - For inherently dynamic data, use regular expressions for resilient matching
+   - Choosing locators by the Locator Strategy in `CLAUDE.md`, and checking each one matches exactly one element
+   - Editing locators in page objects, not in spec files
+   - For inherently dynamic data such as dates or generated IDs, use regular expressions that still check the meaningful part
 
 6. **Verification**: Run the test after each fix to validate:
 
@@ -115,7 +126,7 @@ Use standard Playwright CLI for running tests:
    npx playwright test <file>
    ```
 
-7. **Iteration**: Repeat investigation and fixing until the test passes cleanly
+7. **Iteration**: Repeat until each failure is either fixed or classified as an app bug, environment, or unclear and reported
 
 8. **Close Browser**: When done debugging: `playwright-cli close`
 
@@ -128,8 +139,7 @@ Use standard Playwright CLI for running tests:
 - Ensure tests import `test` from `@pagesetup` or `@fixturesetup` (which call `setPage(page)` automatically). If using `@playwright/test` directly, `setPage(page)` must be called manually.
 - If multiple errors exist, fix them one at a time and retest
 - Provide clear explanations of what was broken and how you fixed it
-- Continue until the test runs successfully without any failures or errors
-- If the error persists and you have high confidence that the test is correct, mark it as `test.fixme()`
-  and add a comment before the failing step explaining what is happening instead of expected behavior
-- Do not ask user questions; do the most reasonable thing possible to pass the test
+- Never make a test pass by weakening or removing assertions, skipping tests (`test.skip()`, `test.fixme()`), adding retries, or using fixed waits
+- A test that fails because of a real app bug is a correct result; report it instead of hiding it
+- Finish with a summary for each failing test: cause, evidence, what you changed, and what needs a decision
 - Never wait for networkidle or use other discouraged or deprecated APIs

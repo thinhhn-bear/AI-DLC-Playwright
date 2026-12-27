@@ -16,13 +16,13 @@ When the user does not specify a file path, find the right file before generatin
 
 1. **Search for existing tests** matching the user's context:
    - `Glob` for `tests/specs/**/*.spec.ts` and scan filenames/describe blocks for keywords from the user's request (app name, feature like "login", "cart", URL domain)
-   - `Glob` for `tests/pages/**/*-page.ts` to find related page objects
+   - `Glob` for `tests/pages/**/*.ts` to find related page objects, and read `tests/fixtures/testFixtures.ts` for registered fixtures
    - `Glob` for `specs/**/*.md` to find related test plans
 2. **If adding to an existing test file:** add the new test inside the existing `test.describe` block
 3. **If creating a new test file:** follow the existing naming convention:
    - File: `tests/specs/{app}-{feature}.spec.ts` (kebab-case, match existing patterns)
-   - If page objects exist for the app, import them with `@pages/{app}/` aliases
-   - If no page objects exist, use `vasu-playwright-utils` functions directly
+   - If a page object exists for the page, reuse and extend it
+   - If none exists, create `tests/pages/{feature}-page-class.ts` and register it in `tests/fixtures/testFixtures.ts`
 4. **If the context is ambiguous**, list the candidate files and ask the user which one to use
 
 ## Browser Interaction
@@ -45,7 +45,19 @@ Use `playwright-cli` bash commands for all browser interactions:
 - `playwright-cli close` - Close browser
 
 Each `playwright-cli` command outputs the generated Playwright code (e.g., `await page.getByRole('button', { name: 'Submit' }).click()`).
-Use this output to understand the selectors, then translate them into `vasu-playwright-utils` equivalents.
+Treat this output as a suggestion: choose the final locator using the rules below, then translate it into `vasu-playwright-utils` equivalents.
+
+## Choosing Locators
+
+Follow the Locator Strategy in `CLAUDE.md` (details in `.claude/skills/vasu-playwright-utils/references/locators.md`). For every element:
+
+1. **Inspect the real attributes**, not only the suggested code: `playwright-cli eval "el => el.outerHTML" <ref>`
+2. **Choose by situation**: role/label for clear, stable names; test ID for dynamic, translated, or custom elements; stable CSS, then XPath, only when neither works
+3. **Check that it matches exactly one element**: `playwright-cli run-code "async page => await page.getByRole('button', { name: 'X' }).count()"`. If it matches more, narrow it with `.filter()` or a parent scope, not `.first()` or `.nth()`
+4. **Reload and check again** (`playwright-cli reload`), repeating the steps needed to reach the same state, to rule out generated values
+5. **Define it in a page object**, never in the spec file
+
+If an element has no good locator, report it and suggest an `aria-label` or `data-testid` to add.
 
 ## Code Translation: playwright-cli Output -> vasu-playwright-utils
 
@@ -80,68 +92,83 @@ For each test you generate:
    - Use `playwright-cli` commands to manually execute it in the browser
    - Observe the generated Playwright code in the command output
    - Use `playwright-cli snapshot` to inspect page state when needed
-   - Note the selectors and translate to `vasu-playwright-utils` functions
-4. Write the test file using the `Write` tool with the following structure:
+   - Choose and check each locator as described in "Choosing Locators"
+4. Add the locators and actions to page objects, and register new ones in `tests/fixtures/testFixtures.ts`
+5. Write the test file using the `Write` tool with the following structure:
    - File should contain a single test
    - File name must be a filesystem-friendly scenario name
    - Test must be placed in a `describe` matching the top-level test plan item
    - Test title must match the scenario name
    - Include a comment with the step text before each step execution
    - Do not duplicate comments if a step requires multiple actions
-5. Close the browser: `playwright-cli close`
+6. Close the browser: `playwright-cli close`
+7. Run the test: `npm run test:chromium -- <file>`. If an assertion fails because the app behaves differently from the plan, report it; do not change the expected result to make the test pass
 
 ## Required Test Structure
 
-**Preferred: Use project's page-setup** (automatically calls `setPage(page)` before each test):
+Locators and actions live in page objects. Spec files import `test` from `@fixturesetup` (which calls `setPage(page)` before each test) and use page object fixtures.
+
+**Page object** (`tests/pages/contact-page-class.ts`):
 
 ```typescript
-import { test } from '@pagesetup';
 import {
-  gotoURL,
   click,
-  clickAndNavigate,
-  fill,
-  fillAndEnter,
-  check,
-  uncheck,
-  selectByValue,
-  selectByText,
-  hover,
-  expectElementToBeVisible,
-  expectElementToBeHidden,
-  expectElementToHaveText,
   expectElementToContainText,
-  expectElementToHaveValue,
-  expectPageToHaveURL,
-  expectPageToHaveTitle,
-  getLocatorByRole,
-  getLocatorByText,
-  getLocatorByTestId,
+  fill,
   getLocatorByLabel,
-  getLocatorByPlaceholder,
-  getText,
-  isElementVisible,
+  getLocatorByRole,
+  getLocatorByTestId,
+  gotoURL,
 } from 'vasu-playwright-utils';
 
-test.describe('Test Suite Name', () => {
-  test('Test Case Name', async () => {
-    // 1. Navigate to the application
-    await gotoURL('https://example.com');
+export class ContactPage {
+  private readonly email = () => getLocatorByLabel('Email');
+  private readonly submitButton = () => getLocatorByRole('button', { name: 'Submit' });
+  private readonly resultMessage = () => getLocatorByTestId('contact-result');
 
-    // 2. Fill in the email field
-    await fill(getLocatorByRole('textbox', { name: 'Email' }), 'user@example.com');
+  public async navigateToContactPage(): Promise<void> {
+    await gotoURL('/contact');
+  }
 
-    // 3. Click the submit button
-    await clickAndNavigate(getLocatorByRole('button', { name: 'Submit' }));
+  public async submitEmail(email: string): Promise<void> {
+    await fill(this.email(), email);
+    await click(this.submitButton());
+  }
 
-    // 4. Verify the success message is displayed
-    await expectElementToBeVisible('.success-message');
-    await expectPageToHaveURL(/.*success/);
+  public async verifySubmissionSucceeded(): Promise<void> {
+    await expectElementToContainText(this.resultMessage(), /thank you/i);
+  }
+}
+```
+
+**Fixture** (add to the existing `extend` call in `tests/fixtures/testFixtures.ts`, and add `contactPage: ContactPage` to its type):
+
+```typescript
+contactPage: async ({ page: _page }, use) => {
+  await use(new ContactPage());
+},
+```
+
+**Spec** (`tests/specs/contact.spec.ts`):
+
+```typescript
+import { test } from '@fixturesetup';
+
+test.describe('Contact form', () => {
+  test('Submit a valid email', async ({ contactPage }) => {
+    // 1. Navigate to the contact page
+    await contactPage.navigateToContactPage();
+
+    // 2. Submit a valid email
+    await contactPage.submitEmail('user@example.com');
+
+    // 3. Verify the success message is displayed
+    await contactPage.verifySubmissionSucceeded();
   });
 });
 ```
 
-**Fallback (standalone, when @pagesetup is not available):** Import `test` from `@playwright/test`, destructure `{ page }`, and call `setPage(page)` manually.
+**Fallback (standalone, when @fixturesetup is not available):** Import `test` from `@playwright/test`, destructure `{ page }`, and call `setPage(page)` manually.
 
    <example-generation>
    For following plan:
@@ -162,19 +189,18 @@ test.describe('Test Suite Name', () => {
 ...
 ```
 
-Following file is generated:
+Following spec is generated, with the locators in `tests/pages/todo-page-class.ts`:
 
-```ts file=tests/adding-new-todos/add-valid-todo.spec.ts
+```ts file=tests/specs/add-valid-todo.spec.ts
 // spec: specs/plan.md
 // seed: tests/seed.spec.ts
 
-import { test } from '@pagesetup';
-import { gotoURL, fill, fillAndEnter, expectElementToBeVisible, getLocatorByPlaceholder } from 'vasu-playwright-utils';
+import { test } from '@fixturesetup';
 
 test.describe('Adding New Todos', () => {
-  test('Add Valid Todo', async () => {
+  test('Add Valid Todo', async ({ todoPage }) => {
     // 1. Click in the "What needs to be done?" input field
-    await fill(getLocatorByPlaceholder('What needs to be done?'), 'Buy groceries');
+    await todoPage.enterTodo('Buy groceries');
 
     ...
   });
