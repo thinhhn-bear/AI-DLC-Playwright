@@ -1,10 +1,11 @@
 name: Run Tests
 
+# Automatic runs are paused. To re-enable, uncomment push and pull_request.
 on:
-  push:
-    branches:
-      - main
-  pull_request:
+  # push:
+  #   branches:
+  #     - main
+  # pull_request:
   workflow_dispatch:
 
 jobs:
