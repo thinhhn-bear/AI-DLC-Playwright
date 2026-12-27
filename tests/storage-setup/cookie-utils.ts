@@ -1,9 +1,9 @@
-import { getPage, logger } from 'vasu-playwright-utils';
-import { Cookie, LocalStorage, SessionData } from './session-types';
 import * as fs from 'fs';
 import path from 'path';
+import { getPage, logger } from 'vasu-playwright-utils';
 import { BASE_URL, STORAGE_STATE_PATH } from '@playwright-config';
 import { User } from '@testdata/sauce-demo-test-data';
+import { Cookie, LocalStorage, SessionData } from './session-types';
 
 // Minimum expiration time (in seconds) for a cookie to be considered valid.
 const DEFAULT_EXPIRATION_THRESHOLD = 120;

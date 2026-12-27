@@ -10,7 +10,9 @@
  *   { rules: { 'playwright/no-focused-test': 'warn' } },
  * ];
  */
-const playwrightLibConfig = require('vasu-playwright-utils/eslint');
+const playwrightLib = require('vasu-playwright-utils/eslint');
+// The package exposes its config as a default export
+const playwrightLibConfig = playwrightLib.default ?? playwrightLib;
 
 module.exports = [
   // Project-specific ignores (in addition to lib defaults)

@@ -61,12 +61,12 @@ Always prefer `vasu-playwright-utils` utility functions over raw Playwright API 
 ```typescript
 // DO: Use utility functions
 import { click, fill, clickAndNavigate, expectElementToBeVisible, gotoURL } from 'vasu-playwright-utils';
-import { getLocatorByRole, getLocatorByText, getLocatorByTestId } from 'vasu-playwright-utils';
+import { getLocatorByLabel, getLocatorByRole, getLocatorByTestId } from 'vasu-playwright-utils';
 
 await gotoURL('https://example.com');
-await fill('#username', 'user');
+await fill(getLocatorByLabel('Username'), 'user');
 await clickAndNavigate(getLocatorByRole('button', { name: 'Login' }));
-await expectElementToBeVisible('.dashboard');
+await expectElementToBeVisible(getLocatorByTestId('dashboard'));
 
 // DON'T: Use raw Playwright API
 await page.goto('https://example.com');
@@ -80,8 +80,9 @@ All page objects use class-based POM in `tests/pages/`. Classes use `vasu-playwr
 
 **Locator definitions:**
 
-- **Static selectors**: `private readonly userName = '#user-name';`
-- **Dynamic locators** (functions): `private readonly password = () => getLocator('#password').or(getLocatorByPlaceholder('Password'));`
+- **Locators** (functions, evaluated when used): `private readonly userName = () => getLocatorByLabel('Username');`
+- **Locators with a parameter**: `private readonly productCard = (name: string) => getLocatorByTestId('inventory-item').filter({ has: getLocatorByText(name, { exact: true }) });`
+- **CSS strings**, only when the Locator Strategy below calls for CSS: `private readonly searchInput = '#search-input';`
 
 **Test usage with fixtures:**
 
@@ -203,3 +204,5 @@ All agents follow the browser strategy in `.claude/skills/vasu-playwright-utils/
 1. **Plan**: Use the test planner agent to explore a URL and create a test plan
 2. **Generate**: Use the test generator agent to create test code from the plan or from a URL
 3. **Heal**: Use the test healer agent to fix any failing tests
+
+**Starting from requirements:** put the FRS in `requirements/<feature>/` and run `/e2e-from-frs <feature>`. It analyzes the FRS, plans, generates, and verifies the tests, and stops twice for human approval. See `requirements/README.md`.

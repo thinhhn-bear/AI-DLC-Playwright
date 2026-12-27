@@ -1,24 +1,23 @@
 import { click, expectElementToBeHidden, expectElementToBeVisible } from 'vasu-playwright-utils';
-import { getLocator } from 'vasu-playwright-utils';
+import { getLocatorByTestId, getLocatorByText } from 'vasu-playwright-utils';
 
 export class ProductsPage {
-  private readonly productsContainer = () => getLocator(`#inventory_container`).nth(0);
-  // Defining a dynamic xpath based on the position of the Add to cart element
-  private readonly addToCartButton = (num: number) =>
-    `(//*[@class='inventory_item'])[${num}]//*[contains(@id,'add-to-cart')]`;
+  private readonly productsContainer = () => getLocatorByTestId('inventory-container');
+  // Find the product card by name, then the button inside it, so the order of products does not matter
+  private readonly productCard = (name: string) =>
+    getLocatorByTestId('inventory-item').filter({ has: getLocatorByText(name, { exact: true }) });
+  private readonly addToCartButton = (name: string) =>
+    this.productCard(name).getByRole('button', { name: 'Add to cart' });
 
   public async verifyProductsPageIsDisplayed(): Promise<void> {
-    await expectElementToBeVisible(this.productsContainer(), {
-      timeout: 1000,
-      message: 'Logged in user should see Products',
-    });
+    await expectElementToBeVisible(this.productsContainer(), 'Logged in user should see Products');
   }
 
   public async verifyProductsPageIsNotDisplayed(): Promise<void> {
     await expectElementToBeHidden(this.productsContainer(), 'Products should not be displayed');
   }
 
-  public async addToCartByProductNumber(productNo: number): Promise<void> {
-    await click(this.addToCartButton(productNo));
+  public async addToCart(productName: string): Promise<void> {
+    await click(this.addToCartButton(productName));
   }
 }

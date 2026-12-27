@@ -22,7 +22,7 @@ test.describe('Saucedemo tests for successful, unsuccessful logins and add produ
   test('Saucedemo test - Add product to cart', async ({ loginPage, productsPage, miniCartPage }) => {
     await loginPage.loginWithValidCredentials(visualTestUserCredentials);
     await productsPage.verifyProductsPageIsDisplayed();
-    await productsPage.addToCartByProductNumber(1);
+    await productsPage.addToCart('Sauce Labs Backpack');
     // verifying mini cart count is updated to 1
     await miniCartPage.verifyMiniCartCount('1');
   });

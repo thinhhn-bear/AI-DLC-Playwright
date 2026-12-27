@@ -1,9 +1,9 @@
 // Add the tests to store the login storage states
-import { test as setup } from 'tests/fixtures/testFixtures';
 import { logger, saveStorageState } from 'vasu-playwright-utils';
+import { validUsers } from '@testdata/sauce-demo-test-data';
+import { test as setup } from 'tests/fixtures/testFixtures';
 // import { STORAGE_STATE_LOGIN } from '@playwright-config';
 import { getUserAuthPath, isUserStorageStateValid } from './cookie-utils';
-import { validUsers } from '@testdata/sauce-demo-test-data';
 
 setup.describe.configure({ mode: 'parallel' });
 // Save the storage state for each valid user

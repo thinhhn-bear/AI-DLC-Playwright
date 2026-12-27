@@ -4,11 +4,10 @@
  * See https://playwright.dev/docs/test-configuration for more details.
  */
 
-import { ACTION_TIMEOUT, EXPECT_TIMEOUT, NAVIGATION_TIMEOUT, TEST_TIMEOUT } from 'vasu-playwright-utils';
+import path from 'path';
 import { defineConfig, devices } from '@playwright/test';
 import dotenv from 'dotenv';
-import path from 'path';
-import os from 'os';
+import { ACTION_TIMEOUT, EXPECT_TIMEOUT, NAVIGATION_TIMEOUT, TEST_TIMEOUT } from 'vasu-playwright-utils';
 dotenv.config({ path: '.env' });
 
 /**
@@ -73,7 +72,7 @@ export default defineConfig({
     ignoreHTTPSErrors: true,
     acceptDownloads: true,
     // Set the testIdAttribute for locating elements in the tests with getLocatorByTestId. Default is 'data-testid'.
-    // testIdAttribute: 'qa-target',
+    testIdAttribute: 'data-test',
     /**
      * The base URL to be used in navigation actions such as `await page.goto('/')`.
      * This allows for shorter and more readable navigation commands in the tests.
@@ -187,19 +186,4 @@ export default defineConfig({
 
   ***************/
   ],
-
-  /**
-   * If the tests are being run on localhost, this configuration starts a web server.
-   * See https://playwright.dev/docs/test-webserver#configuring-a-web-server
-   */
-  webServer: {
-    cwd: `${os.homedir()}/repos/ui`, // You can also use the relative path to the UI repo
-    command: 'npm start ui-server', // Start the UI server
-    url: BASE_URL,
-    ignoreHTTPSErrors: true,
-    timeout: 2 * 60 * 1000,
-    reuseExistingServer: true,
-    stdout: 'pipe',
-    stderr: 'pipe',
-  },
 });
