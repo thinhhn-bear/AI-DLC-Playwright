@@ -1,7 +1,7 @@
 {
-  "name": "playwright-ts-template",
+  "name": "ai-dlc-playwright",
   "version": "1.25.0",
-  "description": "Playwright Type script framework is designed for Web (Desktop & Mobile), API, and Electron apps. Stable and Robust layer on top of Playwright with inbuilt Utilities, Linting, Logging, Web hooks, Github actions, Reports and much more",
+  "description": "Playwright TypeScript e2e testing template with AI agents and an FRS-to-tests workflow, based on vasu31dev/playwright-ts-template",
   "keywords": [
     "playwright",
     "typescript",
@@ -12,23 +12,20 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/vasu31dev/playwright-ts-template.git"
+    "url": "https://github.com/thinhhn-bear/AI-DLC-Playwright.git"
   },
   "author": {
     "name": "Vasudeva Annam",
     "email": "vasu31dev@gmail.com"
   },
-  "homepage": "https://github.com/vasu31dev/playwright-ts-template#readme",
+  "homepage": "https://github.com/thinhhn-bear/AI-DLC-Playwright#readme",
   "bugs": {
-    "url": "https://github.com/vasu31dev/playwright-ts-template/issues"
+    "url": "https://github.com/thinhhn-bear/AI-DLC-Playwright/issues"
   },
   "engines": {
     "node": ">=20.0.0"
   },
   "devDependencies": {
-    "allure-commandline": "^2.38.1",
-    "allure-playwright": "^3.6.0",
-    "axios": "^1.13.6",
     "vasu-playwright-utils": "^1.25.0"
   },
   "scripts": {
@@ -51,23 +48,17 @@
     "trace": "playwright show-trace --port 0",
     "record": "playwright codegen",
     "clear:storage": "rimraf playwright/.auth",
-    "allure": "allure generate ./allure-results --clean && allure open ./allure-report",
     "lint": "cross-env eslint 'tests/**/*.ts' 'test-setup/**/*.ts' 'playwright.config.ts'",
     "lint:fix": "cross-env eslint 'tests/**/*.ts' 'test-setup/**/*.ts' 'playwright.config.ts' --fix",
-    "format": "cross-env prettier --write 'tests/**/*.ts' 'test-setup/**/*.ts' 'playwright.config.ts' '.eslintrc.js' '**/*.json' '**/*.md' '!package-lock.json' '!dist/**/*' '!build/**/*'",
+    "format": "cross-env prettier --write 'tests/**/*.ts' 'test-setup/**/*.ts' 'playwright.config.ts' 'eslint.config.js' '**/*.json' '**/*.md' '!package-lock.json' '!dist/**/*' '!build/**/*'",
     "prepare": "husky",
     "postinstall": "playwright install chromium",
     "ncu:check": "npx npm-check-updates",
     "ncu:update": "npx npm-check-updates -u"
   },
-  "husky": {
-    "hooks": {
-      "pre-commit": "lint-staged"
-    }
-  },
   "lint-staged": {
     "*.{json,md}": "cross-env prettier --write",
-    "{*.ts,.eslintrc.js}": [
+    "*.ts": [
       "cross-env eslint --fix",
       "cross-env prettier --write"
     ]

@@ -46,7 +46,6 @@ export default defineConfig({
    * See https://playwright.dev/docs/api/class-testconfig#testconfig-workers
    */
   workers: process.env.CI ? 3 : 6,
-  /*  Note: Add allure-playwright report */
   /**
    * The reporter to use. This can be set to use a different value on CI.
    * See https://playwright.dev/docs/test-reporters

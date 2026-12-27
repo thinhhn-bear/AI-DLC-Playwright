@@ -1,9 +1,9 @@
 import * as fs from 'fs';
 import path from 'path';
-import { getPage, logger } from 'vasu-playwright-utils';
-import { BASE_URL, STORAGE_STATE_PATH } from '@playwright-config';
+import { logger } from 'vasu-playwright-utils';
+import { STORAGE_STATE_PATH } from '@playwright-config';
 import { User } from '@testdata/sauce-demo-test-data';
-import { Cookie, LocalStorage, SessionData } from './session-types';
+import { Cookie, SessionData } from './session-types';
 
 // Minimum expiration time (in seconds) for a cookie to be considered valid.
 const DEFAULT_EXPIRATION_THRESHOLD = 120;
@@ -17,10 +17,6 @@ const COOKIE_DOMAIN = '';
 // const COOKIE_DOMAIN = getURLDomain(BASE_URL);
 // Path of the cookie that will be checked for expiration. If the path is set to '/', the path check will be skipped.
 const COOKIE_PATH = '/';
-//If your BASE_URL is different from the originUrl, you can change it here else you can use BASE_URL from @playwright-config
-const ORIGIN_URL = BASE_URL.endsWith('/') ? BASE_URL.slice(0, -1) : BASE_URL;
-// Alternative:  If your BASE_URL is different from the originUrl, you can adjust it here.
-// const ORIGIN_URL = 'https://nucleus-latest.anacondaconnect.com';
 
 //This cookie is considered valid if its remaining lifetime is greater than the specified threshold of default 120 seconds.
 export function isSessionCookieValid(
@@ -98,32 +94,6 @@ export function isUserStorageStateValid(
 export function getUserAuthPath(user: User): string {
   const username = typeof user === 'string' ? user : user.username;
   return path.join(STORAGE_STATE_PATH, `${username}.json`);
-}
-
-export async function addUserCookiesAndStorage(user: User, options?: { originUrl?: string }) {
-  const originUrl = options?.originUrl ?? ORIGIN_URL;
-  const userData = JSON.parse(fs.readFileSync(getUserAuthPath(user), 'utf-8')) as SessionData;
-  const cookies: Cookie[] = userData.cookies;
-  const page = getPage();
-  logger.info(`Adding cookies for user ${user.username}`);
-  await page.context().addCookies(cookies);
-  const originEntry = userData.origins.find(origin => origin.origin === originUrl);
-  const appLocalStorage: LocalStorage[] = originEntry?.localStorage ?? [];
-  // get LocalStorage from the index 0 of origins array but this won't check for the origin URL
-  // const nucleusLocalStorage: LocalStorage[] = userData.origins[0].localStorage;
-  if (appLocalStorage.length > 0) {
-    logger.info(`Adding all the LocalStorage items for user ${user.username}`);
-    for (const item of appLocalStorage) {
-      await page.evaluate(
-        ({ key, value }) => {
-          localStorage.setItem(key, value);
-        },
-        { key: item.name, value: item.value },
-      );
-    }
-  } else {
-    logger.error(`No LocalStorage found for origin: ${originUrl}`);
-  }
 }
 
 function formatTime(seconds: number): string {
