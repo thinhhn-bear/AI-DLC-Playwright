@@ -5,7 +5,7 @@ Status: Approved
 _Người dùng duyệt qua chat ngày 2026-12-27, dùng các câu trả lời do AI gợi ý._
 
 - **Nguồn:** `requirements/checkout/frs.md`, phiên bản 0.1 (2026-12-27)
-- **URL test:** https://www.saucedemo.com (mặc định trong `playwright.config.ts`)
+- **URL test:** https://www.saucedemo.com (mặc định trong `project.config.ts`)
 
 Để duyệt: trả lời các câu hỏi ở mục 3, rồi đổi dòng trên thành `Status: Approved`. Câu nào để trống thì phần liên quan sẽ bị chặn, chưa viết test.
 
@@ -60,9 +60,9 @@ Answer: _(để trống, RULE-01 bị chặn)_
 
 ## 4. Dữ liệu test cần có
 
-| Dữ liệu                                 | Nguồn                                                                                                |
-| --------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| Tài khoản khách thường                  | `STANDARD_USER_NAME`, `TEST_USER_PASSWORD` trong `.env`; nếu trống thì dùng tài khoản demo công khai |
-| Giỏ hàng có ít nhất 2 sản phẩm khác giá | Test tự thêm, để kiểm tra phép cộng ở REQ-03                                                         |
-| Người nhận                              | Dữ liệu giả                                                                                          |
-| Hộp thư nhận email                      | Chưa có, xem Q6                                                                                      |
+| Dữ liệu                                 | Nguồn                                                                                            |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Tài khoản khách thường                  | `TEST_USER_NAME`, `TEST_USER_PASSWORD` trong `.env`; nếu trống thì dùng tài khoản demo công khai |
+| Giỏ hàng có ít nhất 2 sản phẩm khác giá | Test tự thêm, để kiểm tra phép cộng ở REQ-03                                                     |
+| Người nhận                              | Dữ liệu giả                                                                                      |
+| Hộp thư nhận email                      | Chưa có, xem Q6                                                                                  |

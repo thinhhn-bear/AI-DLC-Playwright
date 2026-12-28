@@ -8,15 +8,18 @@ import path from 'path';
 import { defineConfig, devices } from '@playwright/test';
 import dotenv from 'dotenv';
 import { ACTION_TIMEOUT, EXPECT_TIMEOUT, NAVIGATION_TIMEOUT, TEST_TIMEOUT } from 'vasu-playwright-utils';
-dotenv.config({ path: '.env' });
+import { projectConfig } from './project.config';
+
+dotenv.config({ path: '.env', quiet: true });
 
 /**
  * To run against the local environment, set the URL to your local server like 'https://localhost:9002'
  * You can override the BASE_URL by setting the URL environment variable in .env file or passing it as a command line argument.
  */
 // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing
-export const BASE_URL = process.env.URL || 'https://www.saucedemo.com';
+export const BASE_URL = process.env.URL || projectConfig.baseUrl;
 export const STORAGE_STATE_PATH = path.join(__dirname, 'playwright/.auth');
+const loginDependencies = projectConfig.loginSetup ? ['setup'] : [];
 const customLoggerPath = require.resolve('vasu-playwright-utils/custom-logger');
 // export const EMPTY_STORAGE_STATE = path.join(__dirname, './tests/testdata/empty-storage-state.json');
 
@@ -66,7 +69,7 @@ export default defineConfig({
     ignoreHTTPSErrors: true,
     acceptDownloads: true,
     // Set the testIdAttribute for locating elements in the tests with getLocatorByTestId. Default is 'data-testid'.
-    testIdAttribute: 'data-test',
+    testIdAttribute: projectConfig.testIdAttribute,
     /**
      * The base URL to be used in navigation actions such as `await page.goto('/')`.
      * This allows for shorter and more readable navigation commands in the tests.
@@ -102,7 +105,7 @@ export default defineConfig({
     /** Due to different view ports in Head and Headless, created 2 projects one for head mode and the same browser for headless. */
     {
       name: 'chromium',
-      dependencies: ['setup'],
+      dependencies: loginDependencies,
       use: {
         viewport: null,
         // Set the storage state here if you have only one user to login.
@@ -120,7 +123,7 @@ export default defineConfig({
 
     {
       name: 'chromiumheadless',
-      dependencies: ['setup'],
+      dependencies: loginDependencies,
       use: {
         ...devices['Desktop Chrome'],
         viewport: { width: 1600, height: 1000 },

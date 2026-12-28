@@ -11,9 +11,7 @@ This project is meticulously organized into distinct packages and files, each ta
 - **docs**: This directory hosts the images and document files referenced in README.md.
 
 - **node_modules**: This directory houses our project's external dependencies and libraries, ensuring precise version control as defined in the "package.json" file.
-
   - **vasu-playwright-utils/src/vasu-playwright-lib**: This library contains multiple directories, each serving specific purposes, which are summarized below.
-
     - **constants**: This directory holds constants for defined timeouts and also for load state that maintains consistent default LoadState across applications.
 
     - **setup**: This directory holds the code for custom logger `Winston`.
@@ -25,7 +23,6 @@ This project is meticulously organized into distinct packages and files, each ta
 - **test-setup**: This directory is pivotal for initializing the testing framework and setting up the environment. It contains configurations, initializations, and any global setups required for the tests to run. The [Framework and Page setup](CustomizeFrameworkSetup.md) section provides a deeper dive into how the framework is structured and how pages are initialized for testing.
 
 - **tests**: This directory houses the framework setup, end-to-end test files, API tests, and associated utilities. The tests are organized as:
-
   - **pages**: This is where the [page objects](../README.md#page-objects) reside. Page Object Model (POM) is a design pattern that allows for better test maintenance and reduces code duplication. Each file in this directory typically represents a page or a component of the application, encapsulating the elements and actions specific to that page or component.
 
   - **testdata**: This directory is dedicated to storing test data, which is often externalized from test scripts to allow for easier management and data-driven testing. The data is primarily formatted as JSON objects, making it easily readable and modifiable without delving into the test scripts themselves.

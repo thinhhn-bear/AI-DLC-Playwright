@@ -54,7 +54,7 @@ await expectElementToHaveText(getLocatorByTestId('order-total'), '$42.00');
 
 - Name test IDs after business meaning (`order-total`), not appearance (`blue-box`).
 - Add them where needed, not on every element.
-- If the app uses another attribute such as `data-test` or `data-qa`, set `testIdAttribute` in `playwright.config.ts`.
+- If the app uses another attribute such as `data-test` or `data-qa`, set `testIdAttribute` in `project.config.ts`.
 
 ### 3. CSS with stable attributes
 
@@ -79,7 +79,7 @@ When a locator matches several elements, narrow its scope. Do not add `.first()`
 
 ```typescript
 const product = (name: string) => getLocatorByRole('listitem').filter({ hasText: name });
-await click(product('Sauce Labs Backpack').getByRole('button', { name: 'Add to cart' }));
+await click(product('Backpack').getByRole('button', { name: 'Add to cart' }));
 ```
 
 ### Assert dynamic text separately
@@ -148,7 +148,7 @@ Same as `getLocator` but defaults to `onlyVisible: true`. This is what action fu
 
 ### `getLocatorByTestId(testId: string | RegExp): Locator`
 
-Uses `page.getByTestId()`. The test ID attribute is configured in `playwright.config.ts` (defaults to `data-testid`).
+Uses `page.getByTestId()`. The test ID attribute is configured in `project.config.ts`.
 
 ### `getLocatorByText(text: string | RegExp, options?: GetByTextOptions): Locator`
 

@@ -16,10 +16,10 @@ The spec reads like a test plan; all assertions live in page files.
 import { test } from '@fixturesetup';
 
 test('Add product to cart', async ({ loginPage, productsPage, miniCartPage }) => {
-  await loginPage.navigateToSauceDemoLoginPage();
+  await loginPage.open();
   await loginPage.loginWithValidCredentials();
   await productsPage.verifyProductsPageIsDisplayed();
-  await productsPage.addToCart('Sauce Labs Backpack');
+  await productsPage.addToCart('Backpack');
   await miniCartPage.verifyMiniCartCount('1');
 });
 ```

@@ -1,7 +1,7 @@
 // @fixturesetup is the alias path set up for importing fixtures from testFixtures file.
 // Don't have to import individual page objects because they are initialized in fixtures and passed as test parameters.
 import { test } from '@fixturesetup';
-import { standardUserCredentials, visualTestUserCredentials } from '@testdata/sauce-demo-test-data';
+import { standardUserCredentials, visualTestUserCredentials } from '@testdata/users';
 import { getUserAuthPath } from 'tests/storage-setup/cookie-utils';
 
 test.describe.configure({ mode: 'parallel' });

@@ -1,41 +1,60 @@
 name: Run Tests
 
-# Automatic runs are paused. To re-enable, uncomment push and pull_request.
+# Automatic runs are paused. To turn them on, uncomment pull_request (smoke tests) and schedule (all tests).
+# Repository settings used, under Settings > Secrets and variables > Actions:
+#   Variables: URL (optional)    Secrets: TEST_USER_NAME, TEST_USER_PASSWORD
 on:
-  # push:
-  #   branches:
-  #     - main
   # pull_request:
+  # schedule:
+  #   - cron: '0 18 * * 1-5' # 01:00 in Vietnam, Tuesday to Saturday
   workflow_dispatch:
+    inputs:
+      suite:
+        description: Tests to run
+        type: choice
+        options: ['test:smoke', 'test']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   test:
-    name: PR Check
-    runs-on:
-      labels: ubuntu-latest
+    name: E2E tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Setup node
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
-          # renovate: node-version
-          node-version: '24'
+          node-version-file: .nvmrc
+          cache: npm
 
-      - name: Install Playwright Deps
-        run: npx playwright install-deps chromium
-
-      - name: Install Libraries
+      - name: Install dependencies and Chromium
         run: npm ci
 
-      - name: Run tests
-        run: npm run test:chromium
+      - name: Install system libraries for Chromium
+        run: npx playwright install-deps chromium
 
-      - name: Upload test results
-        if: always()
+      - name: Check types, lint and formatting
+        run: npm run check
+
+      - name: Run tests
+        run: npm run "$SUITE"
+        env:
+          SUITE: ${{ inputs.suite || (github.event_name == 'schedule' && 'test' || 'test:smoke') }}
+          URL: ${{ vars.URL }}
+          TEST_USER_NAME: ${{ secrets.TEST_USER_NAME }}
+          TEST_USER_PASSWORD: ${{ secrets.TEST_USER_PASSWORD }}
+
+      - name: Upload report
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-test-results
+          name: playwright-report
           path: playwright-report
-        #   retention-days: 1
+          retention-days: 14

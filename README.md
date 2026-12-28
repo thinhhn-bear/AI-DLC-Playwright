@@ -1,15 +1,50 @@
 # AI-DLC Playwright
 
-Template viết test e2e bằng Playwright + TypeScript, có sẵn AI agent và quy trình từ tài liệu yêu cầu (FRS) đến test. Code mẫu chạy trên [saucedemo.com](https://www.saucedemo.com).
+Template viết test e2e bằng Playwright + TypeScript, có sẵn AI agent và quy trình từ tài liệu yêu cầu (FRS) đến test.
+
+<!-- template-only:start -->
+
+## Khởi tạo dự án mới
+
+Cần Node.js >= 20 và Git.
+
+```bash
+git clone https://github.com/thinhhn-bear/AI-DLC-Playwright.git my-app
+cd my-app
+npm ci
+npm run init-project
+```
+
+Lệnh cuối hỏi tên dự án, URL và thuộc tính test ID, sau đó:
+
+- xóa code mẫu saucedemo và tài liệu của bản gốc, thay bằng một smoke test mở trang chủ
+- ghi cấu hình vào `project.config.ts`, tạo `.env`, đổi tên trong `package.json` và README
+- đổi remote `origin` thành `template` và chặn push, để không đẩy nhầm code dự án vào template
+
+Lệnh chỉ chạy được một lần và dừng lại nếu còn thay đổi chưa commit. Chạy không cần hỏi:
+
+```bash
+npm run init-project -- --name my-app --url https://staging.example.com --test-id data-testid
+```
+
+Tiếp theo:
+
+1. Chạy `npm run test`, commit, rồi trỏ `origin` sang repo mới của bạn.
+2. Nếu ứng dụng cần đăng nhập, làm theo 4 bước ở đầu file `tests/storage-setup/login-storage-setup.ts`.
+3. Viết và review kỹ một luồng đầu tiên, vì AI sẽ làm theo mẫu đó.
+
+Khi chưa khởi tạo, repo chạy code mẫu trên [saucedemo.com](https://www.saucedemo.com), gồm một ví dụ trọn vẹn từ FRS đến test cho [luồng thanh toán](requirements/checkout/frs.md).
+
+<!-- template-only:end -->
 
 ## Bắt đầu
 
 Cần Node.js >= 20 và Git.
 
 ```bash
-npm install                              # tự cài luôn Chromium
+npm ci                                   # tự cài luôn Chromium
 npm install -g @playwright/cli@latest    # để AI mở trình duyệt và tìm locator
-cp .env.example .env                     # rồi điền URL và tài khoản test
+cp .env.example .env                     # rồi điền tài khoản test
 npm run test
 ```
 
@@ -17,24 +52,26 @@ Nên cài thêm các extension VS Code: [Playwright Test](https://marketplace.vi
 
 ## Lệnh thường dùng
 
-| Việc                      | Lệnh                                                         |
-| ------------------------- | ------------------------------------------------------------ |
-| Chạy tất cả test          | `npm run test`                                               |
-| Chạy một file             | `npm run test:chromium -- tests/specs/<file>.spec.ts`        |
-| Chạy có hiện trình duyệt  | `npm run test:chromium-headed -- tests/specs/<file>.spec.ts` |
-| Chạy theo tên test        | `npm run test:chromium -- -g 'tên test'`                     |
-| Chạy smoke test           | `npm run test:smoke`                                         |
-| Tìm test chập chờn        | `npm run test:chromium -- <file> --repeat-each=5`            |
-| Chạy lại test vừa lỗi     | `npm run rerun`                                              |
-| Giao diện UI Mode         | `npm run ui`                                                 |
-| Ghi thao tác, lấy locator | `npm run record -- <url>`                                    |
-| Xem báo cáo               | `npm run report`                                             |
-| Kiểm tra kiểu và lint     | `npm run validate`, `npm run lint`                           |
+| Việc                        | Lệnh                                                         |
+| --------------------------- | ------------------------------------------------------------ |
+| Chạy tất cả test            | `npm run test`                                               |
+| Chạy một file               | `npm run test:chromium -- tests/specs/<file>.spec.ts`        |
+| Chạy có hiện trình duyệt    | `npm run test:chromium-headed -- tests/specs/<file>.spec.ts` |
+| Chạy theo tên test          | `npm run test:chromium -- -g 'tên test'`                     |
+| Chạy smoke test             | `npm run test:smoke`                                         |
+| Tìm test chập chờn          | `npm run test:chromium -- <file> --repeat-each=5`            |
+| Chạy lại test vừa lỗi       | `npm run rerun`                                              |
+| Giao diện UI Mode           | `npm run ui`                                                 |
+| Ghi thao tác, lấy locator   | `npm run record -- <url>`                                    |
+| Xem báo cáo                 | `npm run report`                                             |
+| Chạy regression (`@reg`)    | `npm run test:reg`                                           |
+| Kiểm tra kiểu, lint, format | `npm run check`                                              |
 
 ## Cấu trúc
 
 ```
 ├── CLAUDE.md               # Quy ước dự án, nguồn chuẩn cho AI và team
+├── project.config.ts       # URL, test ID, cách đăng nhập của dự án
 ├── requirements/           # FRS theo từng tính năng, có file mẫu
 ├── specs/                  # Kế hoạch test do planner tạo
 ├── tests/
@@ -80,17 +117,11 @@ AI không biết nghiệp vụ của bạn: luôn duyệt kết quả mong đợ
 
 Đầy đủ: [CLAUDE.md](CLAUDE.md) và [hướng dẫn locator](.claude/skills/vasu-playwright-utils/references/locators.md).
 
-## Dùng cho dự án mới
-
-1. Tạo repo mới từ template này.
-2. Điền `URL` và tài khoản trong `.env`.
-3. Trong `playwright.config.ts`, đặt `testIdAttribute` theo ứng dụng (mặc định `data-test`).
-4. Sửa `tests/pages/login-page-class.ts`, `tests/testdata/` và `COOKIE_NAME` trong `tests/storage-setup/cookie-utils.ts`. Nếu không cần đăng nhập trước, bỏ `dependencies: ['setup']` trong cấu hình.
-5. Viết và review kỹ một luồng đầu tiên, vì AI sẽ làm theo mẫu đó. Sau đó xóa code saucedemo còn lại.
-
 ## CI
 
-Workflow [run-tests.yml](.github/workflows/run-tests.yml) đang tắt chạy tự động, chỉ chạy tay trong tab Actions. Để bật lại, bỏ dấu `#` ở `push` và `pull_request`.
+Workflow [run-tests.yml](.github/workflows/run-tests.yml) đang tắt chạy tự động, chỉ chạy tay trong tab Actions. Để bật lại, bỏ dấu `#` ở `pull_request` (chạy smoke test) và `schedule` (chạy tất cả mỗi đêm).
+
+Khai báo trong Settings > Secrets and variables > Actions: secret `TEST_USER_NAME`, `TEST_USER_PASSWORD`, và variable `URL` nếu khác `baseUrl` trong `project.config.ts`.
 
 ## Cập nhật thư viện
 
@@ -102,4 +133,10 @@ Cẩn thận với `npx vasu-pw-setup --force`: lệnh này có thể ghi đè a
 
 ## Nguồn gốc
 
-Dựa trên [playwright-ts-template](https://github.com/vasu31dev/playwright-ts-template) của Vasudeva Annam, giấy phép MIT theo khai báo trong `package.json`. Tài liệu tiếng Anh của bản gốc nằm trong [docs/](docs/), một số phần đã cũ so với repo này. Danh sách hàm: [docs/Utilities.md](docs/Utilities.md).
+Dựa trên [playwright-ts-template](https://github.com/vasu31dev/playwright-ts-template) của Vasudeva Annam (giấy phép MIT). Danh sách hàm: [docs/Utilities.md](docs/Utilities.md).
+
+<!-- template-only:start -->
+
+Tài liệu tiếng Anh của bản gốc nằm trong [docs/](docs/), một số phần đã cũ so với repo này.
+
+<!-- template-only:end -->

@@ -41,7 +41,7 @@ Khách đã đăng nhập đặt mua được các sản phẩm trong giỏ hàn
 
 ## 6. Dữ liệu test
 
-Tài khoản: `STANDARD_USER_NAME`, `TEST_USER_PASSWORD` trong `.env`. Người nhận: dữ liệu giả.
+Tài khoản: `TEST_USER_NAME`, `TEST_USER_PASSWORD` trong `.env`. Người nhận: dữ liệu giả.
 
 ## 7. Chưa rõ
 

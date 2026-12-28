@@ -4,15 +4,16 @@
 
 A Playwright TypeScript end-to-end testing framework for Web (Desktop & Mobile), API, and Electron apps. Built on top of `vasu-playwright-utils` which provides simplified utility functions for actions, assertions, locators, elements, page management, and API requests.
 
-**Repository**: `vasu31dev/playwright-ts-template`
-**Default test target**: https://www.saucedemo.com (configurable via `URL` env var or `.env` file)
+**Project settings**: `project.config.ts` holds the default URL, test ID attribute, login setup, and session cookie name. `URL` in `.env` overrides the default URL.
 **AI Tools**: Claude Code and Cursor (skills and agents shared via `.claude/` and `.cursor/rules/`)
 
 ## Project Structure
 
 ```
-playwright-ts-template/
+├── project.config.ts             # Settings that differ between projects
 ├── playwright.config.ts          # Playwright configuration (projects, timeouts, reporters)
+├── requirements/                 # FRS and its analysis, one folder per feature
+├── specs/                        # Test plans written by the planner
 ├── test-setup/
 │   ├── page-setup.ts             # Sets page context via setPage() before each test
 │   ├── global-setup.ts           # Runs before all tests (initialization hooks)
@@ -20,16 +21,13 @@ playwright-ts-template/
 ├── tests/
 │   ├── specs/                    # Test spec files (*.spec.ts)
 │   ├── pages/                    # Page Object classes (class-based POM)
-│   ├── fixtures/
-│   │   └── testFixtures.ts       # Custom Playwright fixtures for page objects
-│   ├── testdata/                 # Test data files
-│   └── storage-setup/            # Authentication storage state setup
+│   ├── fixtures/testFixtures.ts  # Registers page objects as fixtures
+│   ├── testdata/                 # Test data; accounts are in users.ts and read from .env
+│   └── storage-setup/            # Saves and reuses login sessions
 ├── .claude/
-│   ├── skills/
-│   │   ├── vasu-playwright-utils/ # API docs, locator strategy, browser strategy, function references
-│   │   └── playwright-cli/        # Browser automation CLI commands and references
-│   └── agents/                    # Agent workflows (planner, generator, healer)
-└── .cursor/rules/                 # Cursor rules referencing .claude/ skills and agents via @file
+│   ├── skills/                   # e2e-from-frs, vasu-playwright-utils, playwright-cli
+│   └── agents/                   # Planner, generator, healer
+└── .cursor/rules/                # Cursor rules referencing .claude/ via @file
 ```
 
 ## Key Conventions
@@ -43,6 +41,7 @@ Use TypeScript path aliases defined in `tsconfig.json`:
 - `@fixturesetup` -> `tests/fixtures/testFixtures`
 - `@pagesetup` -> `test-setup/page-setup`
 - `@playwright-config` -> `playwright.config`
+- `@project-config` -> `project.config`
 
 ### Page Setup
 
@@ -90,7 +89,7 @@ All page objects use class-based POM in `tests/pages/`. Classes use `vasu-playwr
 import { test } from '@fixturesetup';
 
 test('example', async ({ loginPage, productsPage }) => {
-  await loginPage.navigateToSauceDemoLoginPage();
+  await loginPage.open();
   await loginPage.loginWithValidCredentials();
   await productsPage.verifyProductsPageIsDisplayed();
 });
@@ -148,11 +147,17 @@ npm run test:chromium-headed -- -g 'test name'
 # Run smoke tests
 npm run test:smoke
 
+# Run regression tests
+npm run test:reg
+
 # Run with retries and workers
 npm run test:chromium -- <spec-file> -j 3 --retries 2
 
 # View HTML report
 npm run report
+
+# Check types, lint and formatting
+npm run check
 
 # Lint
 npm run lint
@@ -170,6 +175,7 @@ npm run record
 
 ## Configuration
 
+- **Project settings**: `project.config.ts`
 - **Playwright config**: `playwright.config.ts` - projects: `setup`, `chromium` (headed), `chromiumheadless`
 - **TypeScript**: `tsconfig.json` - strict mode, ES6 target, CommonJS modules
 - **ESLint**: `eslint.config.js` - extends `vasu-playwright-utils/eslint` shared config (flat config format)

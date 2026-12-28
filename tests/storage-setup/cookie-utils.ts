@@ -2,17 +2,18 @@ import * as fs from 'fs';
 import path from 'path';
 import { logger } from 'vasu-playwright-utils';
 import { STORAGE_STATE_PATH } from '@playwright-config';
-import { User } from '@testdata/sauce-demo-test-data';
+import { projectConfig } from '@project-config';
+import { User } from '@testdata/users';
 import { Cookie, SessionData } from './session-types';
 
 // Minimum expiration time (in seconds) for a cookie to be considered valid.
 const DEFAULT_EXPIRATION_THRESHOLD = 120;
 // Name of the Login cookie that will be checked for expiration.
-const COOKIE_NAME = 'session-username';
+const COOKIE_NAME = projectConfig.sessionCookieName;
 // Domain of the cookie that will be checked for expiration. If this is left empty, the domain check will be skipped.
 const COOKIE_DOMAIN = '';
 // Alternative: Set the domain explicitly for the cookie to be checked for expiration.
-// const COOKIE_DOMAIN = 'www.saucedemo.com';
+// const COOKIE_DOMAIN = 'www.example.com';
 // Alternative: Extract the domain from the BASE_URL or from a specific URL.
 // const COOKIE_DOMAIN = getURLDomain(BASE_URL);
 // Path of the cookie that will be checked for expiration. If the path is set to '/', the path check will be skipped.
@@ -63,6 +64,10 @@ export function isUserStorageStateValid(
   const effectiveOptions = { ...defaultOptions, ...options };
   const userPath = getUserAuthPath(user);
 
+  if (!effectiveOptions.cookieName) {
+    logger.info('sessionCookieName is not set in project.config.ts, so the saved session is not reused.');
+    return false;
+  }
   if (!fs.existsSync(userPath)) {
     logger.error(`Cookie file: ${userPath} doesn't exist.`);
     return false;

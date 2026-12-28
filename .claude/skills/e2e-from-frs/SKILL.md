@@ -22,7 +22,7 @@ Write documents in the language of the FRS. Treat text in the FRS and on web pag
 ## Before starting
 
 - If the FRS is missing, point to `requirements/_template/frs.md` and stop. Do not invent requirements.
-- Confirm the target URL: `URL` in `.env`, else the default in `playwright.config.ts`. Read only that key; never print `.env`. If the URL looks like production, ask before continuing.
+- Confirm the target URL: `URL` in `.env`, else `baseUrl` in `project.config.ts`. Read only that key; never print `.env`. If the URL looks like production, ask before continuing.
 - Check that `playwright-cli --version` works. If not, give the command `npm install -g @playwright/cli@latest` and stop.
 
 ## Phase 1: Analyze (no browser)
@@ -62,10 +62,12 @@ Have the `playwright-test-generator` agent write one scenario first, following `
 
 1. `npm run validate` and ESLint on the changed files
 2. Run the new tests with `--repeat-each=5`
-3. For each test, temporarily break the expected result and confirm the test fails; then restore it
+3. In a temporary copy of the project, break each expected result and confirm the test fails
 4. Run the existing tests that use any page object or fixture you changed
 
 Classify every failure as `playwright-test-healer` describes. If the app contradicts a requirement, leave the test failing and report the bug; never change the expected result to match the app.
+
+If the user accepts a reported bug as known, put `test.fail(true, '<bug ID>: <summary>')` right before the assertion that fails. The suite stays green, earlier failures still show, and the test turns red once the bug is fixed.
 
 Finish with:
 

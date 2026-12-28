@@ -4,7 +4,8 @@ playwright-report/
 playwright/.cache/
 playwright/.auth/
 .env
-.vscode
+.vscode/*
+!.vscode/extensions.json
 .idea
 .DS_Store
 allure*

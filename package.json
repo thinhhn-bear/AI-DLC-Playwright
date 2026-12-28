@@ -1,6 +1,6 @@
 {
   "name": "ai-dlc-playwright",
-  "version": "1.25.0",
+  "version": "2.0.0",
   "description": "Playwright TypeScript e2e testing template with AI agents and an FRS-to-tests workflow, based on vasu31dev/playwright-ts-template",
   "keywords": [
     "playwright",
@@ -29,38 +29,33 @@
     "vasu-playwright-utils": "^1.25.0"
   },
   "scripts": {
-    "clean": "rimraf dist",
-    "prebuild": "npm run clean",
-    "build": "tsc",
+    "init-project": "node template/init.js",
     "validate": "tsc --noEmit",
-    "ready": "rimraf dist node_modules package-lock.json && npm i",
     "test": "playwright test --project=chromiumheadless",
     "test:chromium": "playwright test --retries 0 --project=chromiumheadless",
     "test:chromium-headed": "playwright test -j 1 --retries 0 --headed --project=chromium",
-    "local": "playwright test -j 1 --retries 0 --headed --project=chromium",
-    "test:reg": "playwright test --project=chromiumheadless --grep-invert '@fail'",
+    "test:reg": "playwright test --project=chromiumheadless -g '@reg'",
     "test:smoke": "playwright test --project=chromiumheadless -g '@smoke'",
     "rerun": "playwright test -j 1 --retries 0 --headed --project=chromium --last-failed",
-    "change": "playwright test -j 1 --retries 0 --headed --project=chromium --only-changed",
     "repeat": "playwright test -j 1 --retries 0 --headed --project=chromium --repeat-each",
     "report": "playwright show-report playwright-report",
     "ui": "playwright test --project=chromiumheadless --ui-port 0",
     "trace": "playwright show-trace --port 0",
     "record": "playwright codegen",
     "clear:storage": "rimraf playwright/.auth",
-    "lint": "cross-env eslint 'tests/**/*.ts' 'test-setup/**/*.ts' 'playwright.config.ts'",
-    "lint:fix": "cross-env eslint 'tests/**/*.ts' 'test-setup/**/*.ts' 'playwright.config.ts' --fix",
-    "format": "cross-env prettier --write 'tests/**/*.ts' 'test-setup/**/*.ts' 'playwright.config.ts' 'eslint.config.js' '**/*.json' '**/*.md' '!package-lock.json' '!dist/**/*' '!build/**/*'",
+    "lint": "eslint 'tests/**/*.ts' 'test-setup/**/*.ts' '*.ts'",
+    "lint:fix": "eslint 'tests/**/*.ts' 'test-setup/**/*.ts' '*.ts' --fix",
+    "format": "prettier --write '**/*.{ts,js,json,md,yml}'",
     "prepare": "husky",
     "postinstall": "playwright install chromium",
-    "ncu:check": "npx npm-check-updates",
-    "ncu:update": "npx npm-check-updates -u"
+    "format:check": "prettier --check '**/*.{ts,js,json,md,yml}'",
+    "check": "npm run validate && npm run lint && npm run format:check"
   },
   "lint-staged": {
-    "*.{json,md}": "cross-env prettier --write",
+    "*.{js,json,md,yml}": "prettier --write",
     "*.ts": [
-      "cross-env eslint --fix",
-      "cross-env prettier --write"
+      "eslint --fix",
+      "prettier --write"
     ]
   }
 }

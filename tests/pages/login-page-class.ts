@@ -1,7 +1,7 @@
 import { click, clickAndNavigate, fill, gotoURL } from 'vasu-playwright-utils';
 import { expectElementToBeAttached, expectElementToBeVisible, expectElementToContainText } from 'vasu-playwright-utils';
 import { getLocatorByLabel, getLocatorByRole, getLocatorByTestId } from 'vasu-playwright-utils';
-import { invalidUserCredentials, standardUserCredentials } from '@testdata/sauce-demo-test-data';
+import { invalidUserCredentials, standardUserCredentials } from '@testdata/users';
 
 export class LoginPage {
   // Clear, stable names: use label and role
