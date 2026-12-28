@@ -126,7 +126,9 @@ Khai báo trong Settings > Secrets and variables > Actions: secret `TEST_USER_NA
 ## Cập nhật thư viện
 
 ```bash
-npm i -D vasu-playwright-utils@latest
+npm i -D @playwright/test@latest vasu-playwright-utils@latest
+npx playwright install chromium    # mỗi bản Playwright cần bản Chromium riêng
+npm run check && npm run test
 ```
 
 Cẩn thận với `npx vasu-pw-setup --force`: lệnh này có thể ghi đè agent và skill đã chỉnh trong `.claude/`. Hãy commit trước, rồi xem lại bằng `git diff`.
