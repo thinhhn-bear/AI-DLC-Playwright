@@ -8,7 +8,9 @@ playwright/.auth/
 .vscode
 .idea
 .DS_Store
-allure*
+allure-results/
+allure-report/
+.allure/
 dist
 
 package-lock.json

@@ -13,7 +13,7 @@ const InvalidCredentialsData: { username: string; password: string }[] = [
 
 test.describe.configure({ mode: 'parallel' });
 
-test.describe('Parameterising tests', () => {
+test.describe('Login', () => {
   InvalidCredentialsData.forEach(data => {
     // test.use({ storageState: { cookies: [], origins: [] } });
     test(`Invalid Login - Running same test with different invalid data ${data.username}`, async ({ loginPage }) => {

@@ -53,7 +53,7 @@ export default defineConfig({
    * The reporter to use. This can be set to use a different value on CI.
    * See https://playwright.dev/docs/test-reporters
    */
-  reporter: [[customLoggerPath], ['html', { open: 'never' }], ['dot']],
+  reporter: [[customLoggerPath], ['html', { open: 'never' }], ['./test-setup/allure-reporter.ts'], ['dot']],
   /**
    * Shared settings for all the projects below.
    * See https://playwright.dev/docs/api/class-testoptions

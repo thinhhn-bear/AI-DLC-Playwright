@@ -6,7 +6,7 @@ Template viết test e2e bằng Playwright + TypeScript, có sẵn AI agent và 
 
 ## Khởi tạo dự án mới
 
-Cần Node.js >= 20 và Git.
+Cần Node.js >= 22.18 và Git.
 
 ```bash
 git clone https://github.com/thinhhn-bear/AI-DLC-Playwright.git my-app
@@ -39,7 +39,7 @@ Khi chưa khởi tạo, repo chạy code mẫu trên [saucedemo.com](https://www
 
 ## Bắt đầu
 
-Cần Node.js >= 20 và Git.
+Cần Node.js >= 22.18 và Git.
 
 ```bash
 npm ci                                   # tự cài luôn Chromium
@@ -52,20 +52,21 @@ Nên cài thêm các extension VS Code: [Playwright Test](https://marketplace.vi
 
 ## Lệnh thường dùng
 
-| Việc                        | Lệnh                                                         |
-| --------------------------- | ------------------------------------------------------------ |
-| Chạy tất cả test            | `npm run test`                                               |
-| Chạy một file               | `npm run test:chromium -- tests/specs/<file>.spec.ts`        |
-| Chạy có hiện trình duyệt    | `npm run test:chromium-headed -- tests/specs/<file>.spec.ts` |
-| Chạy theo tên test          | `npm run test:chromium -- -g 'tên test'`                     |
-| Chạy smoke test             | `npm run test:smoke`                                         |
-| Tìm test chập chờn          | `npm run test:chromium -- <file> --repeat-each=5`            |
-| Chạy lại test vừa lỗi       | `npm run rerun`                                              |
-| Giao diện UI Mode           | `npm run ui`                                                 |
-| Ghi thao tác, lấy locator   | `npm run record -- <url>`                                    |
-| Xem báo cáo                 | `npm run report`                                             |
-| Chạy regression (`@reg`)    | `npm run test:reg`                                           |
-| Kiểm tra kiểu, lint, format | `npm run check`                                              |
+| Việc                         | Lệnh                                                         |
+| ---------------------------- | ------------------------------------------------------------ |
+| Chạy tất cả test             | `npm run test`                                               |
+| Chạy một file                | `npm run test:chromium -- tests/specs/<file>.spec.ts`        |
+| Chạy có hiện trình duyệt     | `npm run test:chromium-headed -- tests/specs/<file>.spec.ts` |
+| Chạy theo tên test           | `npm run test:chromium -- -g 'tên test'`                     |
+| Chạy smoke test              | `npm run test:smoke`                                         |
+| Tìm test chập chờn           | `npm run test:chromium -- <file> --repeat-each=5`            |
+| Chạy lại test vừa lỗi        | `npm run rerun`                                              |
+| Giao diện UI Mode            | `npm run ui`                                                 |
+| Ghi thao tác, lấy locator    | `npm run record -- <url>`                                    |
+| Xem báo cáo                  | `npm run report`                                             |
+| Báo cáo tổng quan có biểu đồ | `npm run report:allure`                                      |
+| Chạy regression (`@reg`)     | `npm run test:reg`                                           |
+| Kiểm tra kiểu, lint, format  | `npm run check`                                              |
 
 ## Cấu trúc
 
@@ -116,6 +117,22 @@ AI không biết nghiệp vụ của bạn: luôn duyệt kết quả mong đợ
 - **Không commit `.env`**, mật khẩu hoặc dữ liệu khách hàng thật.
 
 Đầy đủ: [CLAUDE.md](CLAUDE.md) và [hướng dẫn locator](.claude/skills/vasu-playwright-utils/references/locators.md).
+
+## Báo cáo
+
+| Báo cáo    | Lệnh                    | Dùng để                                    |
+| ---------- | ----------------------- | ------------------------------------------ |
+| Playwright | `npm run report`        | Tìm nguyên nhân lỗi: ảnh, trace, từng bước |
+| Allure     | `npm run report:allure` | Xem tổng quan và gửi cho người khác        |
+
+Báo cáo Allure là một file duy nhất, `allure-report/index.html`, mở được trên mọi máy. Biểu đồ được chia nhóm tự động:
+
+- **Tính năng:** tên `test.describe()` ngoài cùng. Đặt tên theo tính năng, ví dụ `Checkout`.
+- **Yêu cầu:** mã ở đầu tên test, ví dụ `REQ-01`.
+- **Mức độ:** `critical` cho test gắn `@smoke`, còn lại là `normal`.
+- **Bug đã biết:** test đánh dấu `test.fail()`. Allure tính là chưa đạt và xếp vào nhóm riêng, dù `npm run test` vẫn xanh.
+
+Hãy chạy đủ `npm run test` trước khi tạo báo cáo, vì mỗi lần tạo đều được ghi vào biểu đồ xu hướng. Lịch sử nằm trong `.allure/` trên máy bạn, không commit. Yêu cầu chưa có test không hiện trong báo cáo: xem `requirements/<tính-năng>/analysis.md`.
 
 ## CI
 

@@ -58,3 +58,15 @@ jobs:
           name: playwright-report
           path: playwright-report
           retention-days: 14
+
+      - name: Create overview report
+        if: ${{ !cancelled() }}
+        run: npx allure generate --clean
+
+      - name: Upload overview report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-report
+          path: allure-report/index.html
+          retention-days: 14

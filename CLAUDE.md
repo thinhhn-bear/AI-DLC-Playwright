@@ -11,10 +11,12 @@ A Playwright TypeScript end-to-end testing framework for Web (Desktop & Mobile),
 
 ```
 ├── project.config.ts             # Settings that differ between projects
+├── allurerc.mjs                  # Allure report settings: charts, categories
 ├── playwright.config.ts          # Playwright configuration (projects, timeouts, reporters)
 ├── requirements/                 # FRS and its analysis, one folder per feature
 ├── specs/                        # Test plans written by the planner
 ├── test-setup/
+│   ├── allure-reporter.ts        # Groups tests by feature and requirement in the Allure report
 │   ├── page-setup.ts             # Sets page context via setPage() before each test
 │   ├── global-setup.ts           # Runs before all tests (initialization hooks)
 │   └── global-teardown.ts        # Runs after all tests (cleanup hooks)
@@ -126,6 +128,7 @@ Per-element guidance and examples: `.claude/skills/vasu-playwright-utils/referen
 
 - Use `test.describe.configure({ mode: 'parallel' });` for parallel execution within a spec
 - Use `test.beforeEach` for navigation setup
+- Name the outermost `test.describe()` after the feature (`Checkout`), and start titles with the requirement ID (`REQ-01: ...`). The Allure report groups tests by both
 - Use tags like `@smoke`, `@reg` in describe/test names for filtering
 - Use `clickAndNavigate()` when a click triggers page navigation; `click()` for AJAX/same-page actions
 
@@ -155,6 +158,9 @@ npm run test:chromium -- <spec-file> -j 3 --retries 2
 
 # View HTML report
 npm run report
+
+# Overview report with charts, after a full run
+npm run report:allure
 
 # Check types, lint and formatting
 npm run check

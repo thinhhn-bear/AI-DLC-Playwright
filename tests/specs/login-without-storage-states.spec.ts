@@ -8,7 +8,7 @@ test.describe.configure({ mode: 'parallel' });
  * To run tests with different user storageStates in the same spec file then isolate them in to test.describe blocks
  * See https://playwright.dev/docs/next/auth#multiple-signed-in-roles
  */
-test.describe('Saucedemo tests for successful, unsuccessful logins and add products to cart @smoke', () => {
+test.describe('Login @smoke', () => {
   // beforEach hook to navigate to home page in each test
   test.beforeEach('Navigating to sauce demo page', async ({ loginPage }) => {
     await loginPage.navigateToSauceDemoLoginPage();

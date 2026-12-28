@@ -23,10 +23,12 @@
     "url": "https://github.com/thinhhn-bear/AI-DLC-Playwright/issues"
   },
   "engines": {
-    "node": ">=20.0.0"
+    "node": ">=22.18.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
+    "allure": "^3.34.1",
+    "allure-playwright": "^3.17.0",
     "vasu-playwright-utils": "^1.25.0"
   },
   "scripts": {
@@ -40,20 +42,21 @@
     "rerun": "playwright test -j 1 --retries 0 --headed --project=chromium --last-failed",
     "repeat": "playwright test -j 1 --retries 0 --headed --project=chromium --repeat-each",
     "report": "playwright show-report playwright-report",
+    "report:allure": "allure generate --clean --open",
     "ui": "playwright test --project=chromiumheadless --ui-port 0",
     "trace": "playwright show-trace --port 0",
     "record": "playwright codegen",
     "clear:storage": "rimraf playwright/.auth",
     "lint": "eslint 'tests/**/*.ts' 'test-setup/**/*.ts' '*.ts'",
     "lint:fix": "eslint 'tests/**/*.ts' 'test-setup/**/*.ts' '*.ts' --fix",
-    "format": "prettier --write '**/*.{ts,js,json,md,yml}'",
+    "format": "prettier --write '**/*.{ts,js,mjs,json,md,yml}'",
     "prepare": "husky",
     "postinstall": "playwright install chromium",
-    "format:check": "prettier --check '**/*.{ts,js,json,md,yml}'",
+    "format:check": "prettier --check '**/*.{ts,js,mjs,json,md,yml}'",
     "check": "npm run validate && npm run lint && npm run format:check"
   },
   "lint-staged": {
-    "*.{js,json,md,yml}": "prettier --write",
+    "*.{js,mjs,json,md,yml}": "prettier --write",
     "*.ts": [
       "eslint --fix",
       "prettier --write"

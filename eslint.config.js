@@ -26,7 +26,8 @@ module.exports = [
       '.vscode/**',
       '.idea/**',
       '.DS_Store',
-      'allure*/**',
+      'allure-results/**',
+      'allure-report/**',
       '**/*.sh',
       '**/*.png',
       '*.md',
@@ -34,5 +35,5 @@ module.exports = [
   },
   ...playwrightLibConfig,
   // Project-specific rule overrides
-  { rules: { 'playwright/no-focused-test': 'warn' } },
+  { files: ['**/*.ts'], rules: { 'playwright/no-focused-test': 'warn' } },
 ];
